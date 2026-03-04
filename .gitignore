@@ -1,0 +1,4 @@
+venv/
+dependencies_note.txt
+project_structure_note.txt
+.env
