@@ -1,0 +1,32 @@
+from fastapi import Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.orm import Session
+from jose import jwt, JWTError
+
+from app.db import get_db
+from app.models import User
+import os
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+ALGORITHM = os.getenv("ALGORITHM")
+
+oath2_scheme = OAuth2PasswordBearer(tokenUrl = "auth/login") # tells to get token from auth/login [URL]
+
+def get_current_user(token : str = Depends(oath2_scheme), db : Session = Depends(get_db)) :
+
+    try :
+        payload = jwt.decode(token, SECRET_KEY, algorithm = ALGORITHM) #decodes token which contains {"sub" : email}
+        email = payload.get("sub") # extract the email from token
+
+        if email is None :
+            raise HTTPException(status_code = 401, detail = "Invalid token")
+        
+    except JWTError :
+        raise HTTPException(status_code = 401, detail = "Invalid token")
+    
+    user = db.query(User).filter(User.email == email).first() # finds the useer in database
+
+    if user is None :
+        raise HTTPException(status_code = 401, detail = "User not found")
+    
+    return user # returns authenticated user
