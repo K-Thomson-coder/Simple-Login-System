@@ -1,4 +1,9 @@
 venv/
-dependencies_note.txt
-project_structure_note.txt
+
+__pycache__/
+*.pyc
+
 .env
+
+*.txt
+!requirements.txt
