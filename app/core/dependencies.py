@@ -10,12 +10,12 @@ import os
 SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = os.getenv("ALGORITHM")
 
-oath2_scheme = OAuth2PasswordBearer(tokenUrl = "auth/login") # tells to get token from auth/login [URL]
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl = "auth/login") # tells to get token from auth/login [URL]
 
-def get_current_user(token : str = Depends(oath2_scheme), db : Session = Depends(get_db)) :
+def get_current_user(token : str = Depends(oauth2_scheme), db : Session = Depends(get_db)) :
 
     try :
-        payload = jwt.decode(token, SECRET_KEY, algorithm = ALGORITHM) #decodes token which contains {"sub" : email}
+        payload = jwt.decode(token, SECRET_KEY, algorithms = ALGORITHM) #decodes token which contains {"sub" : email}
         email = payload.get("sub") # extract the email from token
 
         if email is None :

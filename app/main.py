@@ -14,7 +14,5 @@ app = FastAPI(
 def health_check() :
     return {"status" : "API running"}
 
-Base.metadata.create_all(bind=engine)  # creates the table
-
 app.include_router(auth.router)
 app.include_router(users.router)
