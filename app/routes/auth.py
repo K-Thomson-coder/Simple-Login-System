@@ -57,7 +57,7 @@ def login(form_data : OAuth2PasswordRequestForm = Depends(), db : Session = Depe
         raise HTTPException(status_code = 400, detail = "Invalid credentials")
 
     # create jwt token    
-    token = create_access_token({"sub" : db_user.email})
+    token = create_access_token({"sub" : str(db_user.id)})
 
     #return token
     return {

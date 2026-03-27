@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <style>
+        body {
+            display : flex;
+            justify-content : center;
+            align-items : center;
+            height : 100vh;
+            background-color : #f5f5f5;
+            font-family : Arial, sans-serif;
+        }
+
+        .container {
+            background : white;
+            padding : 20px 30px;
+            border-radius : 8px;
+            box-shadow : 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align : center;
+            width : 300px
+        }
+
+        input {
+            width : 100px;
+            padding : 8px;
+            margin : 8px;
+        }
+
+        button {
+            width : 100%;
+            padding : 8px;
+            cursor : pointer;
+        }
+
+        a {
+            text-decoration : none;
+            color : blue;
+        }
+    </style>
+</head>
+<body>
+
+    <div class = "container">
+        <h2>Login</h2>
+
+        <form id = "loginForm">
+            <input type="email" id="email" placeholder="Enter email" required>
+            <br><br>
+
+            <input type="password" id="password" placeholder="Enter password" required>
+            <br><br>
+
+            <button type="submit">Login</button>
+        </form>
+
+        <p>
+            New here? <a href="/frontend/register.html">Register</a>
+        </p>
+    </div>    
+
+    <!-- <script> : to use JavaScript -->
+    <script>
+        const form = document.getElementById("loginForm"); // capture form submission
+        
+        form.addEventListener("submit", async function(event) { // triggers when button clicked
+            event.preventDefault(); // event : representation of the action | preventDefault prevents page reload
+
+            // get inputs
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            // call our FastAPI backend
+            const response = await fetch("/auth/login",{
+                // request config
+                method : "POST",
+                headers : {
+                    "Content-Type" : "application/x-www-form-urlencoded" // x-www-form-urlencoded : login uses OAuth2PasswordRequestForm
+                },
+                // converts data into form format
+                body : new URLSearchParams({
+                    username : email,
+                    password : password
+                })
+            });
+
+            // error handling
+            if (!response.ok) {
+                const errorData = await response.json();
+                alert(errorData.detail);
+                return;
+            }
+
+            // converts response into json object
+            const data = await response.json();
+
+            // stores token in browser storage and servives page refresh
+            localStorage.setItem("token", data.access_token);
+
+            // redirect to profile page
+            window.location.href = "/frontend/profile.html";
+        });
+    </script>
+</body>
+</html>
