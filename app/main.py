@@ -1,7 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.db import engine
 from app.models import Base  # Base is imported from models : to execute models/user.py to create table
 from app.routes import auth, users
 
